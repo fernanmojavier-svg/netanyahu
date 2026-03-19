@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cara o Cruz</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --dark: #0d0d0d;
+    --surface: #141414;
+    --text: #e8e0d0;
+    --muted: #6b6257;
+    --rim: #8a7040;
+  }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Subtle background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(201,168,76,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: 0.18em;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* Coin scene */
+  .scene {
+    width: 200px;
+    height: 200px;
+    perspective: 900px;
+    margin-bottom: 52px;
+  }
+
+  .coin {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    transition: filter 0.3s;
+  }
+
+  .coin:hover { filter: brightness(1.1); }
+
+  .coin.spinning {
+    animation: coinSpin 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .coin.result-cara {
+    animation: coinSpin 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards,
+               landCara 0.18s 0.88s ease-out forwards;
+  }
+
+  .coin.result-cruz {
+    animation: coinSpinCruz 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards,
+               landCruz 0.18s 0.88s ease-out forwards;
+  }
+
+  @keyframes coinSpin {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(1080deg); }
+  }
+
+  @keyframes coinSpinCruz {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(1260deg); }
+  }
+
+  @keyframes landCara {
+    to { transform: rotateY(1080deg); }
+  }
+
+  @keyframes landCruz {
+    to { transform: rotateY(1260deg); }
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    backface-visibility: hidden;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 3px var(--rim),
+      0 0 0 6px rgba(201,168,76,0.15),
+      inset 0 0 30px rgba(0,0,0,0.5),
+      0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  .face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+  }
+
+  /* Sheen overlay */
+  .face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(
+      135deg,
+      rgba(255,255,255,0.12) 0%,
+      transparent 50%,
+      rgba(0,0,0,0.1) 100%
+    );
+    pointer-events: none;
+  }
+
+  .back {
+    transform: rotateY(180deg);
+  }
+
+  /* Button */
+  .btn-wrap {
+    position: relative;
+  }
+
+  .btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 300;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    padding: 14px 40px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.3s, background 0.3s;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  .btn:hover::before { transform: scaleX(1); }
+  .btn:hover { color: var(--dark); }
+
+  .btn span { position: relative; z-index: 1; }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn:disabled::before { transform: scaleX(0); }
+  .btn:disabled { color: var(--gold); }
+
+  /* Result */
+  .result {
+    margin-top: 44px;
+    text-align: center;
+    height: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .result-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .result-label.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .result-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.4em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 6px;
+    opacity: 0;
+    transition: opacity 0.5s 0.2s ease;
+  }
+
+  .result-sub.visible { opacity: 1; }
+
+  /* Score tracker */
+  .score {
+    margin-top: 52px;
+    display: flex;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .score-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .score-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .score-lbl {
+    font-size: 0.55rem;
+    letter-spacing: 0.35em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .score-divider {
+    width: 1px;
+    height: 40px;
+    background: var(--muted);
+    opacity: 0.3;
+  }
+
+  .reset-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: color 0.2s;
+    padding: 4px 0;
+  }
+
+  .reset-btn:hover { color: var(--text); }
+
+  /* Particle burst */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0;
+  }
+
+  .particle.burst {
+    animation: particleFly 0.9s ease-out forwards;
+  }
+
+  @keyframes particleFly {
+    0%   { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="app">
+  <header>
+    <h1>Cara o Cruz</h1>
+    <p class="subtitle">Deja que el azar decida</p>
+  </header>
+
+  <div class="scene">
+    <div class="coin" id="coin" onclick="flip()">
+      <div class="face front">
+        <img src="https://83uyi298l9.ufs.sh/f/ZryyAMScrxIg8JrvWLU7NfrPu2k9Eo05SU3VgHspQihdZFvw" alt="Cara">
+      </div>
+      <div class="face back">
+        <img src="https://83uyi298l9.ufs.sh/f/ZryyAMScrxIgPuEsUpGmfsaZGl8gBNAOWQ0zYSXJxjUy9D1h" alt="Cruz">
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-wrap">
+    <button class="btn" id="flipBtn" onclick="flip()">
+      <span>Lanzar</span>
+    </button>
+  </div>
+
+  <div class="result">
+    <div class="result-label" id="resultLabel">—</div>
+    <div class="result-sub" id="resultSub"></div>
+  </div>
+
+  <div class="score">
+    <div class="score-item">
+      <span class="score-num" id="caraCount">0</span>
+      <span class="score-lbl">Cara</span>
+    </div>
+    <div class="score-divider"></div>
+    <div class="score-item">
+      <span class="score-num" id="cruzCount">0</span>
+      <span class="score-lbl">Cruz</span>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetScore()">Reiniciar marcador</button>
+</div>
+
+<script>
+  let spinning = false;
+  let cara = 0, cruz = 0;
+
+  function flip() {
+    if (spinning) return;
+    spinning = true;
+
+    const coin = document.getElementById('coin');
+    const btn = document.getElementById('flipBtn');
+    const label = document.getElementById('resultLabel');
+    const sub = document.getElementById('resultSub');
+
+    btn.disabled = true;
+    label.classList.remove('visible');
+    sub.classList.remove('visible');
+
+    // Reset animation
+    coin.className = 'coin';
+    void coin.offsetWidth;
+
+    const isCara = Math.random() < 0.5;
+
+    coin.classList.add(isCara ? 'result-cara' : 'result-cruz');
+
+    setTimeout(() => {
+      if (isCara) {
+        cara++;
+        label.textContent = 'Cara';
+        sub.textContent = '¡Ha salido cara!';
+        document.getElementById('caraCount').textContent = cara;
+      } else {
+        cruz++;
+        label.textContent = 'Cruz';
+        sub.textContent = '¡Ha salido cruz!';
+        document.getElementById('cruzCount').textContent = cruz;
+      }
+
+      label.classList.add('visible');
+      sub.classList.add('visible');
+      spawnParticles();
+
+      spinning = false;
+      btn.disabled = false;
+    }, 1050);
+  }
+
+  function spawnParticles() {
+    const container = document.getElementById('particles');
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const angle = (i / 18) * 2 * Math.PI;
+      const dist = 60 + Math.random() * 100;
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      p.style.animationDelay = Math.random() * 0.15 + 's';
+      container.appendChild(p);
+      p.classList.add('burst');
+      setTimeout(() => p.remove(), 1100);
+    }
+  }
+
+  function resetScore() {
+    cara = 0; cruz = 0;
+    document.getElementById('caraCount').textContent = '0';
+    document.getElementById('cruzCount').textContent = '0';
+    document.getElementById('resultLabel').classList.remove('visible');
+    document.getElementById('resultSub').classList.remove('visible');
+  }
+</script>
+</body>
+</html>
